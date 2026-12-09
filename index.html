@@ -41,6 +41,8 @@ h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 6vw
   color: var(--fg); background: var(--card); cursor: pointer; }
 .an-visao button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
 @media print { .an-visao { display: none; } }
+@media (min-width: 720px) { .an-visao { flex-wrap: nowrap; gap: 6px; box-sizing: border-box; }
+  .an-visao button { flex: 1 1 auto; padding: 6px 8px; font-size: 12px; white-space: nowrap; } }
 .tabs a { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg);
   text-decoration: none; font-weight: 600; font-size: 14px; background: var(--card); }
 .tabs a[aria-current="page"] { background: var(--green); border-color: var(--green); color: #fff; }
@@ -212,6 +214,33 @@ td.up { color: var(--green); font-weight: 600; }
 .lista td.km { white-space: normal; min-width: 90px; font-size: 12px; }
 .lista td.trecho { min-width: 160px; }
 @media print { .lista { max-height: none; overflow: visible; } .filtros { display: none; } }
+
+/* ===== Paleta: Deep Forest #0F3D3A · Golden Hour #F4B13B · Terracotta Clay #E0745E · Warm Sand #F2E6D6 ===== */
+:root { --forest: #0F3D3A; --gold: #F4B13B; --terra: #E0745E; --sand: #F2E6D6;
+  --bg: #F2E6D6; --card: #fffaf3; --fg: #0F3D3A; --mute: #5b6e69; --line: #dccfba;
+  --green: #0F3D3A; --green-soft: #e8d9c2; --red: #E0745E; --red-soft: #f8ddd6; --red-txt: #b9482f; --on-g: #fff; --sel: #fbe9c4; --bar: #0F3D3A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a2624; --card: #10332f; --fg: #f2e6d6; --mute: #b5ad9c; --line: #235049;
+  --green: #F4B13B; --green-soft: #17423d; --red: #ef8f7b; --red-soft: #3d2520; --red-txt: #ef8f7b; --on-g: #0F3D3A; --sel: #1f5650; --bar: #F4B13B; } }
+:root[data-theme="dark"] {
+  --bg: #0a2624; --card: #10332f; --fg: #f2e6d6; --mute: #b5ad9c; --line: #235049;
+  --green: #F4B13B; --green-soft: #17423d; --red: #ef8f7b; --red-soft: #3d2520; --red-txt: #ef8f7b; --on-g: #0F3D3A; --sel: #1f5650; --bar: #F4B13B; }
+.tabs a[aria-current="page"], .an-visao button[aria-pressed="true"] { color: var(--on-g); }
+.tabs a:hover { border-color: var(--gold); }
+.tabs a:focus-visible { outline-color: var(--gold); }
+.pill { background: var(--gold); color: #0F3D3A; }
+.pill.zero { background: var(--line); color: var(--mute); }
+.sit { border-top: 4px solid var(--gold); }
+.lista td.down { color: var(--red-txt); }
+.lista tbody tr.sel { background: var(--sel); }
+.a2025 { background: #c9b99f; }
+.a2026 { background: var(--bar); }
+.an-circ { background: var(--gold); color: #0F3D3A; }
+.an-circ small { color: #0F3D3A; } .an-circ small.neg { color: #8a2f1c; }
+.an-caixa { background: #e8d9c2; color: #0F3D3A; }
+.chip.exc { background: #f0a595; } .chip.inc { background: #a9cfc4; } .chip.cor { background: #F4B13B; }
+.an-t.exc thead tr:first-child th { background: #9c4330; } .an-t.exc thead th, .an-t.exc tfoot td { background: #f3b9ac; }
+.an-t.inc thead tr:first-child th { background: #0F3D3A; } .an-t.inc thead th, .an-t.inc tfoot td { background: #b4d3c9; }
 </style>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -254,7 +283,7 @@ td.up { color: var(--green); font-weight: 600; }
     <h2>SREs modificados 2025 → 2026</h2>
     <div class="filtros">
       <input id="f-busca" type="search" placeholder="Buscar SRE ou trecho" aria-label="Buscar SRE ou trecho">
-      <select id="f-jur" aria-label="Jurisdição"><option value="">Todas as jurisdições</option><option>Estadual</option><option>Federal</option></select>
+      <select id="f-jur" aria-label="Jurisdição"><option value="">Todas as jurisdições</option><option>Estadual</option><option>Federal</option></select>
     </div>
     <div class="resumo" id="resumo" aria-live="polite"></div>
     <div class="scroll"><table class="leg-mat" id="leg-mat">
@@ -665,6 +694,8 @@ function rotear() {
   if (!['estaduais', 'federais', 'total', 'modificados', 'situacao'].includes(v)) v = 'estaduais';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v) || a.removeAttribute('aria-current'));
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); });
+  /* nas abas por situação e por SRE, os botões Estaduais e Federais não se aplicam */
+  document.querySelectorAll('.tabs a[data-v="estaduais"], .tabs a[data-v="federais"]').forEach(a => { a.hidden = v === 'situacao' || v === 'modificados'; });
   document.getElementById('painel').hidden = !(v in VISOES);
   document.getElementById('sec-sit').hidden = v !== 'situacao';
   if (v in VISOES) anVisao = v;
@@ -672,7 +703,19 @@ function rotear() {
   document.getElementById('sec-mod').hidden = v !== 'modificados';
   document.getElementById('sec-quadro').hidden = v !== 'quadro';
   if (v === 'quadro') quadro(); else if (v === 'modificados') modificados(); else if (v === 'situacao') { if (anDesenhada !== anVisao) analise(anVisao); } else painel(v);
+  alinharVisao();
 }
+/* na aba por situação, os botões de jurisdição ficam alinhados e com a largura do botão da aba */
+function alinharVisao() {
+  const barra = document.querySelector('.an-visao'), aba = document.getElementById('bt-situacao');
+  barra.style.marginLeft = barra.style.width = '';
+  if (document.getElementById('sec-sit').hidden || window.innerWidth < 720) return;
+  const r = aba.getBoundingClientRect();
+  barra.style.marginLeft = (r.left - barra.parentElement.getBoundingClientRect().left) + 'px';
+  barra.style.width = r.width + 'px';
+}
+window.addEventListener('resize', alinharVisao);
+document.fonts && document.fonts.ready.then(alinharVisao);
 window.addEventListener('hashchange', rotear);
 document.querySelector('.an-visao').addEventListener('click', e => {
   const b = e.target.closest('button[data-an]');
