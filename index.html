@@ -690,8 +690,8 @@ document.getElementById('analise').addEventListener('click', e => {
 ['f-busca', 'f-jur'].forEach(id => document.getElementById(id).addEventListener('input', modificados));
 
 function rotear() {
-  let v = (location.hash || '#estaduais').slice(1);
-  if (!['estaduais', 'federais', 'total', 'modificados', 'situacao'].includes(v)) v = 'estaduais';
+  let v = (location.hash || '#total').slice(1);
+  if (!['estaduais', 'federais', 'total', 'modificados', 'situacao'].includes(v)) v = 'total';
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v) || a.removeAttribute('aria-current'));
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); });
   /* nas abas por situação e por SRE, os botões Estaduais e Federais não se aplicam */
